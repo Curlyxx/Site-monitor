@@ -1,0 +1,26 @@
+# VCS / editor
+.git
+.gitignore
+.idea
+.vscode
+
+# Secrets: never ship env files inside an image
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Not needed at runtime
+tests/
+Dockerfile
+*.md

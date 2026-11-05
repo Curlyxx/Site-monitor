@@ -1,0 +1,17 @@
+.git
+.gitignore
+.idea
+.vscode
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+build
+coverage
+npm-debug.log*
+Dockerfile
+*.md

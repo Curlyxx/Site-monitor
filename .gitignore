@@ -58,3 +58,8 @@ tmp/
 .DS_Store
 Thumbs.db
 .directory
+
+# Alembic / Python
+backend/alembic/__pycache__/
+backend/alembic/versions/__pycache__/
+*.py[cod]
