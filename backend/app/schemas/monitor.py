@@ -1,7 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
-
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 class MonitorCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -15,7 +14,12 @@ class MonitorUpdate(BaseModel):
     interval_seconds: int | None = Field(default=None, ge=60, le=86400)
     is_active: bool | None = None
 
-
+    @model_validator(mode="after")
+    def reject_nulls(self):
+        if any(getattr(self, f) is None for f in self.model_fields_set):
+            raise ValueError("Fields cannot be null")
+        return self
+    
 class MonitorOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
