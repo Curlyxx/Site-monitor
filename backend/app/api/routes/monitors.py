@@ -26,7 +26,7 @@ async def _safe_url(url: str) -> str:
     try:
         return await validate_public_url(url)
     except UnsafeURL as e:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e))
 
 
 @router.get("", response_model=list[MonitorOut])
