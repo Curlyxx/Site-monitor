@@ -9,6 +9,11 @@ class Settings(BaseSettings):
     SECRET_KEY: str = Field(min_length=32)
     DISCORD_WEBHOOK_URL: str = ""
 
+    MAX_MONITORS_PER_USER: int = 20
+    LOGIN_MAX_PER_USER: int = 5      # failures by IP + email in the window
+    LOGIN_MAX_PER_IP: int = 20       # failures by IP in the window
+    LOGIN_WINDOW_SECONDS: int = 900  # 15 min
+    
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     # Comma-separated in .env, e.g. http://localhost:5173,https://example.com
     CORS_ORIGINS: str = ""

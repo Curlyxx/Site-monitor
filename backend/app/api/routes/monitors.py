@@ -1,5 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
+from app.core.config import settings
+
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import Monitor
@@ -37,6 +39,15 @@ async def list_monitors(db: DbSession, user: CurrentUser):
 
 @router.post("", response_model=MonitorOut, status_code=status.HTTP_201_CREATED)
 async def create_monitor(data: MonitorCreate, db: DbSession, user: CurrentUser):
+    count = await db.scalar(
+        select(func.count()).select_from(Monitor).where(Monitor.user_id == user.id)
+    )
+    if count >= settings.MAX_MONITORS_PER_USER:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            f"Monitor limit reached ({settings.MAX_MONITORS_PER_USER})",
+        )
+    
     monitor = Monitor(
         user_id=user.id,
         name=data.name,
