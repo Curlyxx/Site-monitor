@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     REDIS_URL: str
     SECRET_KEY: str = Field(min_length=32)
+    DISCORD_WEBHOOK_URL: str = ""
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     # Comma-separated in .env, e.g. http://localhost:5173,https://example.com

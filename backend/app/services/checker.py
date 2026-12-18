@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import CheckResult, Monitor
 from app.services.ssrf import UnsafeURL, resolve_public
 
+from app.services.alerts import send_alert
+
 MAX_REDIRECTS = 5
 MAX_BYTES = 1_000_000
 TOTAL_TIMEOUT = 20  # seconds, whole check including redirects
@@ -80,7 +82,15 @@ async def check_monitor_url(db: AsyncSession, monitor: Monitor) -> CheckResult:
         checked_at=now,
     )
     db.add(result)
+    previous, name, url = monitor.is_up, monitor.name, monitor.url
     monitor.is_up = ok
     monitor.last_checked_at = now
     await db.commit()
+
+    print(f"[MONITOR] {name} | previous={previous} | current={ok} | HTTP={status_code}", flush=True)
+
+    # alert on a change, or if the very first check already fails
+    if previous != ok and not (previous is None and ok):
+        detail = error or f"HTTP {status_code}"
+        await send_alert(name, url, ok, detail)
     return result
