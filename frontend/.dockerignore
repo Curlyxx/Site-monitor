@@ -7,9 +7,12 @@
 .env
 .env.*
 !.env.example
+.env.prod
 
 node_modules
+node_modules/
 dist
+dist/
 build
 coverage
 npm-debug.log*
