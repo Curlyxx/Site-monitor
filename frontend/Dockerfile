@@ -4,12 +4,10 @@
 #   dev  -> Vite dev server with HMR (source is bind-mounted by docker-compose.yml)
 #   prod -> Caddy image with the built static site in /srv. Caddy is the only web server:
 #           it serves the React app and proxies /api to the backend. The Caddyfile is
-#           mounted at runtime from infra/caddy/Caddyfile (see docker-compose.prod.yml).
+#           mounted at runtime from ./Caddyfile (see docker-compose.prod.yml).
 #
 # Vite bakes VITE_* values into the bundle at build time, so the prod build takes
 # them as a build ARG that compose fills from .env. No default is set here.
-
-# syntax=docker/dockerfile:1
 
 ARG NODE_VERSION=22
 
@@ -36,6 +34,7 @@ FROM deps AS build
 
 COPY . .
 
+# No default is set here
 ARG VITE_API_URL=""
 ENV VITE_API_URL=${VITE_API_URL}
 

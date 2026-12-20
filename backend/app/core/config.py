@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = Field(min_length=32)
     DISCORD_WEBHOOK_URL: str = ""
 
-    MAX_MONITORS_PER_USER: int = 20
+    MAX_MONITORS_PER_USER: int = 10
     LOGIN_MAX_PER_USER: int = 5      # failures by IP + email in the window
     LOGIN_MAX_PER_IP: int = 20       # failures by IP in the window
     LOGIN_WINDOW_SECONDS: int = 900  # 15 min

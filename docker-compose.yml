@@ -89,7 +89,8 @@ services:
       context: ./frontend
       target: dev
     environment:
-      VITE_API_URL: ${VITE_API_URL}
+      VITE_API_URL: ${VITE_API_URL:-}
+      DEV_API_TARGET: http://backend:8000 # nombre del servicio dentro de la red de compose
     ports:
       - "127.0.0.1:5173:5173"
     volumes:
