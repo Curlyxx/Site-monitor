@@ -1,8 +1,8 @@
 -r requirements.txt
 pytest==9.2.0
-pytest-asyncio==1.4.1
+pytest-asyncio==1.5.0
 pluggy==1.7.0
 iniconfig==2.3.1
-ruff==0.17.3
+ruff==0.17.8
 bandit==1.9.4
-stevedore==5.9.1
+stevedore==5.10.0
