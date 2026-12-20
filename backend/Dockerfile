@@ -28,6 +28,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
+# Drop setuptools/wheel from the system Python (not needed at runtime;
+# not present in the venv; removes CVE-2025-47273).
+RUN /usr/local/bin/python -m pip uninstall -y setuptools wheel || true
+
 RUN groupadd --system --gid 10001 app && \
     useradd --system --uid 10001 --gid app --no-create-home \
             --shell /usr/sbin/nologin app
