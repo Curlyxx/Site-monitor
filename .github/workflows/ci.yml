@@ -125,7 +125,7 @@ jobs:
       - name: Build prod image
         run: docker build --target prod --build-arg VITE_API_URL= -t site-monitor-${{ matrix.name }}:ci ${{ matrix.context }}
       - name: Trivy scan (HIGH/CRITICAL with a fix available)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: site-monitor-${{ matrix.name }}:ci
           severity: HIGH,CRITICAL
