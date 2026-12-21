@@ -33,7 +33,7 @@ flowchart LR
 ```
 
 Stack: FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, ARQ, React + TypeScript
-(Vite), Caddy, Docker Compose, GitHub Actions.
+(Vite), Caddy, Docker Compose, Terraform (libvirt), GitHub Actions, Dependabot.
 
 ## Seguridad
 
@@ -48,14 +48,16 @@ Stack: FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, ARQ, React + TypeScript
   `no-new-privileges` en backend y worker; Caddy con no-new-privileges;
   Postgres y Redis en red interna.
 - **Web:** Caddy añade cabeceras de seguridad (CSP, X-Frame-Options, etc.).
+- **Dependencias:** Dependabot abre PRs de actualización y el CI los valida.
 
 ## Estructura
 
 ```
 backend/    API FastAPI, modelos, servicios (checker, ssrf, alerts), worker, tests
 frontend/   React + TypeScript, Dockerfile (dev y prod con Caddy)
-infra/      Terraform
-.github/    Workflows de CI
+infra/      Terraform: VM en libvirt/KVM con cloud-init (Docker, Git, llave SSH)
+scripts/    deploy.sh (actualiza la VM)
+.github/    Workflows de CI y Dependabot
 docker-compose.yml        desarrollo
 docker-compose.prod.yml   producción
 ```
@@ -71,15 +73,50 @@ docker compose --profile app --profile worker up --build
 - Frontend: http://127.0.0.1:5173
 - API y docs: http://127.0.0.1:8000/docs
 
-## Producción (local)
+## Producción en una VM local (Terraform)
+
+Pensado para un laboratorio con KVM/libvirt. No requiere dominio.
+
+1. Crear la VM (necesita un pool de libvirt y una cloud image de Ubuntu; las
+   rutas y nombres son variables en `infra/terraform/variables.tf`):
+
+   ```bash
+   cd infra/terraform
+   cp terraform.tfvars.example terraform.tfvars   # pega tu llave pública
+   terraform init && terraform apply
+   ```
+
+   La salida `ssh` muestra cómo entrar. cloud-init instala Docker y Git.
+
+2. En la VM, clonar y configurar:
+
+   ```bash
+   git clone https://github.com/Curlyxx/site-monitor.git && cd site-monitor
+   cp .env.prod.example .env.prod      # SITE_ADDRESS=site-monitor.lab, secretos nuevos
+   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+   ```
+
+3. En tu equipo, resolver el nombre y confiar en la CA interna de Caddy:
+
+   ```bash
+   echo "IP_DE_LA_VM site-monitor.lab" | sudo tee -a /etc/hosts
+   docker compose -f docker-compose.prod.yml cp caddy:/data/caddy/pki/authorities/local/root.crt .
+   ```
+
+   Importa `root.crt` como autoridad en el sistema o el navegador y abre
+   https://site-monitor.lab.
+
+El `Caddyfile` usa `tls internal`. Con un dominio público, cambia `SITE_ADDRESS`
+y quita `tls internal`: Caddy obtendrá el certificado de Let's Encrypt.
+
+## Actualizar el despliegue
 
 ```bash
-cp .env.prod.example .env.prod      # SITE_ADDRESS=localhost, secretos nuevos
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+ssh usuario@IP_DE_LA_VM 'bash ~/site-monitor/scripts/deploy.sh'
 ```
 
-Abre https://localhost (certificado interno de Caddy). Con un dominio real,
-cambia `SITE_ADDRESS` y Caddy obtiene el certificado de Let's Encrypt.
+Hace `git pull`, reconstruye y recrea solo los servicios que cambiaron. Los datos
+viven en volúmenes y no se pierden; las migraciones corren en cada despliegue.
 
 ## Pruebas
 
