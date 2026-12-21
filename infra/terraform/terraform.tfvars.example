@@ -1,0 +1,6 @@
+# Copia a terraform.tfvars y rellena. terraform.tfvars NO se sube a git.
+ssh_public_key = "ssh-ed25519 AAAA... carlos@fedora"
+
+# Para la fase 2 (unir al clúster k3s), descomenta y rellena:
+# k3s_server_url = "https://192.168.122.X:6443"
+# k3s_token      = "K10...::server:..."

@@ -1,6 +1,7 @@
 # SITE_ADDRESS comes from the environment: "localhost" to test locally,
 # or your real domain (Caddy then gets a Let's Encrypt certificate by itself).
 {$SITE_ADDRESS} {
+	tls internal
 	encode zstd gzip
 
 	header {

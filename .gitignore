@@ -65,3 +65,8 @@ Thumbs.db
 backend/alembic/__pycache__/
 backend/alembic/versions/__pycache__/
 *.py[cod]
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/terraform.tfvars
